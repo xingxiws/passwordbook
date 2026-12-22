@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Password Book</string>
+    <string name="alias_safe_lock">Safe Lock</string>
+    <string name="alias_key_manager">Key Manager</string>
+    <string name="alias_vault">Vault</string>
+    <string name="alias_car">Car App</string>
+    <string name="alias_gallery">Gallery</string>
+    <string name="alias_files">Files</string>
+    <string name="alias_weather">Weather</string>
+    <string name="alias_notes">Notes</string>
+    <string name="alias_calendar">Calendar</string>
+    <string name="alias_calculator">Calculator</string>
+    <string name="alias_camera">Camera</string>
+    <string name="alias_music">Music</string>
+    <string name="alias_video">Video</string>
+    <string name="alias_map">Maps</string>
+    <string name="alias_mail">Mail</string>
+    <string name="alias_news">News</string>
+    <string name="alias_shopping">Shopping</string>
+    <string name="alias_health">Health</string>
+    <string name="alias_tools">Tools</string>
+    <string name="alias_original_name">Password Book</string>
+</resources>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">密码本</string>
+    <string name="alias_safe_lock">安全锁</string>
+    <string name="alias_key_manager">密钥管家</string>
+    <string name="alias_vault">保险箱</string>
+    <string name="alias_car">汽车软件</string>
+    <string name="alias_gallery">相册</string>
+    <string name="alias_files">文件管理</string>
+    <string name="alias_weather">天气</string>
+    <string name="alias_notes">备忘录</string>
+    <string name="alias_calendar">日历</string>
+    <string name="alias_calculator">计算器</string>
+    <string name="alias_camera">相机</string>
+    <string name="alias_music">音乐</string>
+    <string name="alias_video">视频</string>
+    <string name="alias_map">地图</string>
+    <string name="alias_mail">邮件</string>
+    <string name="alias_news">新闻</string>
+    <string name="alias_shopping">购物</string>
+    <string name="alias_health">健康</string>
+    <string name="alias_tools">工具</string>
+    <string name="alias_original_name">密码本</string>
+</resources>
