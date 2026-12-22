@@ -73,3 +73,12 @@ cp keystore.properties.example keystore.properties
 ## 数据和备份
 
 密码本只在本机工作，没有账号和云同步。卸载应用或清除应用数据会删除本机记录；请用“设置 → 导出本应用备份”保存加密备份，并把备份文件和主密码分开保管。
+
+---
+
+## English
+
+Password Book (密码本) is a fully offline Android password manager. The vault is encrypted with a master password (PBKDF2-HMAC-SHA256, 600,000 iterations; AES-256-GCM) and supports categories, search, sorting, fingerprint unlock, encrypted backup export/import and multiple themes. The UI is Chinese/English bilingual. The app requests no network permission.
+
+- Package: `com.xingxi.passwordbook` · Android 9+
+- Download: [apk/密码本.apk](apk/密码本.apk)
