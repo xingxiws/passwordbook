@@ -80,6 +80,7 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.security.KeyStore;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.security.UnrecoverableKeyException;
 import java.text.Normalizer;
@@ -1891,6 +1892,7 @@ public class MainActivity extends Activity {
 
     private class ThemedDialogBuilder {
         private CharSequence title;
+        private int titleIconRes;
         private CharSequence message;
         private View contentView;
         private CharSequence[] items;
@@ -1912,6 +1914,11 @@ public class MainActivity extends Activity {
 
         ThemedDialogBuilder setTitle(int titleRes) {
             title = MainActivity.this.getText(titleRes);
+            return this;
+        }
+
+        ThemedDialogBuilder setTitleIcon(int iconRes) {
+            titleIconRes = iconRes;
             return this;
         }
 
@@ -2035,19 +2042,34 @@ public class MainActivity extends Activity {
             handleParams.gravity = Gravity.CENTER_HORIZONTAL;
             card.addView(handle, handleParams);
 
-            if (title != null && title.length() > 0) {
+            boolean hasTitle = title != null && title.length() > 0;
+            if (hasTitle) {
+                LinearLayout titleRow = new LinearLayout(MainActivity.this);
+                titleRow.setOrientation(LinearLayout.HORIZONTAL);
+                titleRow.setGravity(Gravity.CENTER_VERTICAL);
                 TextView titleView = textView("", 21, true);
                 titleView.setText(title);
                 titleView.setTextColor(COLOR_TEXT);
                 titleView.setLineSpacing(0, 1.15f);
+                titleRow.addView(titleView, new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                if (titleIconRes != 0) {
+                    ImageView titleIcon = new ImageView(MainActivity.this);
+                    titleIcon.setImageResource(titleIconRes);
+                    titleIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                    titleIcon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                    LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(
+                            dp(28), dp(28));
+                    iconParams.leftMargin = dp(8);
+                    titleRow.addView(titleIcon, iconParams);
+                }
                 LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT);
                 titleParams.topMargin = dp(14);
-                card.addView(titleView, titleParams);
+                card.addView(titleRow, titleParams);
             }
 
-            boolean hasTitle = title != null && title.length() > 0;
             boolean hasItems = items != null && items.length > 0;
             boolean hasBody = message != null || hasItems || contentView != null;
             if (hasBody) {
@@ -2735,6 +2757,7 @@ public class MainActivity extends Activity {
                 tr("每次修改记录后，整个密码本会重新加密保存。保存时先写临时文件并强制写入磁盘，再原子替换 vault.json；上一份保存为 vault.bak。启动时如果 vault.json 丢失或损坏，会尝试恢复完整的 vault.tmp 或 vault.bak。\n")
                 + tr("设置 → 导出本应用备份：可以用当前主密码导出，也可以另设独立备份口令（至少 4 位，建议 12 位以上）。用独立备份口令导出的文件，在导入后会以该口令作为新的主密码。\n")
                 + tr("设置 → 导入本应用备份：验证备份密码后会显示“备份 N 条 / 当前或上次 M 条”，再次确认才覆盖；覆盖前保留 vault.bak。导入文件最大 2MB。\n")
+                + tr("导入时如果备份密码与当前主密码相同，会继续使用当前密码本的加密密钥，主密码和指纹解锁都保留；只有备份密码不同时，才会改用备份密码并需要重新启用指纹解锁。\n")
                 + tr("锁屏页的“从备份恢复”用于密码本损坏或打不开时。备份文件本身也是加密的，请把备份和密码分开保管。"));
 
         addHelpSection(content, tr("剪贴板和输错等待"),
@@ -2755,6 +2778,8 @@ public class MainActivity extends Activity {
                         "Language / 语言 switches between Simplified Chinese and English; the button at the top of this page opens the same chooser. The app refreshes immediately and remembers the choice; launcher labels follow the phone's system language.\n")
                 + tr("“关于”页显示版本、作者、日期、当前主题、问题反馈和完整版本记录；逐版更新记录保存在那里。\n",
                         "The About page shows the version, author, date, current theme, feedback email, and the full version history; per-version changes are kept there.\n")
+                + tr("关于页标题右侧有一枚小圆猫头像。\n",
+                        "The About title has a tiny round cat avatar beside it.\n")
                 + tr("主界面按返回键可以选择退出应用或最小化。",
                         "Press Back on the main screen to choose Exit app or Minimize."));
 
@@ -2775,7 +2800,11 @@ public class MainActivity extends Activity {
 
     private String baseVersionHistory(boolean includeLatest) {
         String history = includeLatest
-                ? tr("1.5.01：修复编辑已有记录时，密码输入弹窗内无法点按定位光标、无法按光标插入或删除字符的问题；现在在弹窗内点按密码文字可移动光标；本版先更新普通版，SE 版待同步\n",
+                ? tr("1.5.03：修复覆盖导入时备份密码与当前主密码相同也会清除指纹解锁的问题；备份密码相同则保留当前加密密钥和指纹解锁，只有备份密码不同时才需要重新启用指纹；本版先更新普通版，SE 版待同步\n",
+                        "1.5.03: Fixed backup import clearing fingerprint unlock even when the backup password matches the current master password; a matching password now keeps the current encryption key and fingerprint unlock, and only a different backup password requires re-enabling fingerprint; this build updates the standard edition first, with the Special Edition to be synced later\n")
+                + tr("1.5.02：关于页标题右侧新增一枚小圆猫头像\n",
+                        "1.5.02: Added a tiny round cat avatar beside the About title\n")
+                + tr("1.5.01：修复编辑已有记录时，密码输入弹窗内无法点按定位光标、无法按光标插入或删除字符的问题；现在在弹窗内点按密码文字可移动光标；本版先更新普通版，SE 版待同步\n",
                         "1.5.01: Fixed the password input dialog when editing an existing entry so the cursor can be placed by tapping and characters can be inserted or deleted at the cursor; this build updates the standard edition first, with the Special Edition to be synced later\n")
                 + tr("1.4.11：排序当前显示和下拉选项补充括号说明：时间 ↑（旧的在前）、时间 ↓（新的在前）、名称 ↑（A→Z/拼音升序）、名称 ↓（Z→A/拼音降序）\n",
                         "1.4.11: The current sort display and dropdown options now include parenthetical explanations: Time ↑ (oldest first), Time ↓ (newest first), Name ↑ (A→Z / Pinyin ascending), and Name ↓ (Z→A / Pinyin descending)\n")
@@ -2859,7 +2888,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAboutDialog() {
-        String versionName = "1.5.01";
+        String versionName = "1.5.03";
         try {
             PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
             if (info.versionName != null) {
@@ -2878,7 +2907,11 @@ public class MainActivity extends Activity {
                     + tr("这一版，只为你。\n");
         }
         String specialRecord = BuildEdition.SPECIAL
-                ? tr("1.5.01（专属主题可截屏版）：同步普通版 1.5.01 的密码编辑修复：编辑已有记录时，可在密码弹窗内点按密码文字定位光标，应用内键盘按光标位置插入或删除字符；与普通版同步\n",
+                ? tr("1.5.03（专属主题可截屏版）：同步普通版 1.5.03 的指纹修复：备份密码与当前主密码相同时，导入后保留当前加密密钥和指纹解锁；本版保留专属黑猫头像与 SE 专属内容，与普通版同步\n",
+                        "1.5.03 (Exclusive Theme Screenshot Version): synced with Standard Edition 1.5.03's fingerprint fix: when the backup password matches the current master password, import keeps the current encryption key and fingerprint unlock; this edition keeps its exclusive black-cat avatar and SE-exclusive content, synced with the standard edition\n")
+                + tr("1.5.02（专属主题可截屏版）：同步普通版 1.5.02，在关于页标题右侧加入小圆猫头像；本版使用专属黑猫头像\n",
+                        "1.5.02 (Exclusive Theme Screenshot Version): synced with Standard Edition 1.5.02 and added a tiny round cat avatar beside the About title; this edition uses its own black-cat avatar\n")
+                + tr("1.5.01（专属主题可截屏版）：同步普通版 1.5.01 的密码编辑修复：编辑已有记录时，可在密码弹窗内点按密码文字定位光标，应用内键盘按光标位置插入或删除字符；与普通版同步\n",
                         "1.5.01 (Exclusive Theme Screenshot Version): synced with Standard Edition 1.5.01's password-editing fix: when editing an existing entry, tap within the password text in the popup to place the cursor, and the in-app keyboard inserts or deletes characters at the cursor; synced with the standard edition\n")
                 + tr("1.4.11（专属主题可截屏版）：排序当前显示和下拉选项补充括号说明：时间 ↑（旧的在前）、时间 ↓（新的在前）、名称 ↑（A→Z/拼音升序）、名称 ↓（Z→A/拼音降序）；与普通版同步\n",
                         "1.4.11 (Exclusive Theme Screenshot Version): the current sort display and dropdown options now include parenthetical explanations: Time ↑ (oldest first), Time ↓ (newest first), Name ↑ (A→Z / Pinyin ascending), and Name ↓ (Z→A / Pinyin descending); synced with the standard edition\n")
@@ -2933,11 +2966,13 @@ public class MainActivity extends Activity {
             }, feedbackStart, feedbackStart + FEEDBACK_EMAIL.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
-        ThemedDialog dialog = dialogBuilder()
+        ThemedDialogBuilder aboutBuilder = dialogBuilder()
                 .setTitle(appDisplayName())
                 .setMessage(messageSpan)
-                .setPositiveButton(tr("知道了"), null)
-                .create();
+                .setPositiveButton(tr("知道了"), null);
+        aboutBuilder.setTitleIcon(BuildEdition.SPECIAL
+                ? R.drawable.cat_about_se : R.drawable.cat_about);
+        ThemedDialog dialog = aboutBuilder.create();
         dialog.show();
         TextView messageView = dialog.findViewById(android.R.id.message);
         if (messageView != null) {
@@ -4446,7 +4481,20 @@ public class MainActivity extends Activity {
                 throw new IOException(tr("没有可导入的备份数据"));
             }
             ParsedVault imported = parsed;
-            if (imported.iterations < KDF_ITERATIONS) {
+            boolean keepCurrentKey = matchesCurrentMasterPassword(backupPassword);
+            if (keepCurrentKey) {
+                // The backup password is the current master password. Keep this
+                // device's existing vault key so the fingerprint binding and
+                // password stay valid instead of adopting the backup's new salt.
+                String plain = entriesToJson(imported.entries);
+                vaultBytes = encryptVault(plain, masterKey, kdfSalt, kdfIterations);
+                ParsedVault kept = new ParsedVault();
+                kept.salt = kdfSalt;
+                kept.iterations = kdfIterations;
+                kept.key = masterKey;
+                kept.entries = imported.entries;
+                imported = kept;
+            } else if (imported.iterations < KDF_ITERATIONS) {
                 byte[] newSalt = randomBytes(16);
                 SecretKeySpec newKey = deriveKey(backupPassword, newSalt, KDF_ITERATIONS);
                 String plain = entriesToJson(imported.entries);
@@ -4461,14 +4509,32 @@ public class MainActivity extends Activity {
             boolean hadFingerprint = isFingerprintEnabled();
             atomicWrite(vaultBytes);
             applyVault(imported);
-            clearFingerprintEnrollment();
+            if (!keepCurrentKey) {
+                clearFingerprintEnrollment();
+            }
             pendingImportBytes = null;
             screen = SCREEN_LIST;
             render();
-            toast(hadFingerprint ? tr("导入成功，请重新启用指纹解锁") : tr("导入成功"));
+            if (keepCurrentKey && hadFingerprint) {
+                toast(tr("导入成功，指纹解锁保留"));
+            } else {
+                toast(hadFingerprint ? tr("导入成功，请重新启用指纹解锁") : tr("导入成功"));
+            }
         } catch (Exception e) {
             pendingImportBytes = null;
             toast(tr("导入失败：") + e.getMessage());
+        }
+    }
+
+    private boolean matchesCurrentMasterPassword(String password) {
+        if (masterKey == null || kdfSalt == null) {
+            return false;
+        }
+        try {
+            SecretKeySpec candidate = deriveKey(password, kdfSalt, kdfIterations);
+            return MessageDigest.isEqual(candidate.getEncoded(), masterKey.getEncoded());
+        } catch (Exception e) {
+            return false;
         }
     }
 

@@ -16,8 +16,8 @@ android {
         applicationId "com.xingxi.passwordbook"
         minSdk 28
         targetSdk 34
-        versionCode 73
-        versionName "1.5.01"
+        versionCode 75
+        versionName "1.5.03"
     }
 
     signingConfigs {
@@ -45,5 +45,4 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 }
-
 

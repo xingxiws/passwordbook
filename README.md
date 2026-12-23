@@ -3,7 +3,7 @@
 密码本是一款完全离线、只在本机保存数据的密码管理 App：用主密码加密保险库，按分类保存账号和密码，支持搜索、排序、指纹解锁、备份导入导出和多种主题。
 
 - 应用名：密码本（English：Password Book）
-- 版本：1.5.01（versionCode 73）
+- 版本：1.5.03（versionCode 75）
 - 包名：`com.xingxi.passwordbook`
 - 系统要求：Android 9 及以上（minSdk 28）
 - 网络权限：无
@@ -23,8 +23,9 @@
 - 用主密码解锁；主密码用 PBKDF2-HMAC-SHA256（600,000 次迭代）派生密钥，记录用 AES-256-GCM 加密。
 - 可选指纹解锁；离开应用立即锁定，前台 5 分钟无操作自动锁定。
 - 密码本成功复制后自动清空剪贴板；截屏、录屏和最近任务预览默认被拦截。
-- 支持导出、导入加密备份；备份文件损坏时可从备份恢复。
+- 支持导出、导入加密备份；备份文件损坏时可从备份恢复。导入时如果备份密码与当前主密码相同，会保留当前加密密钥和指纹解锁；只有备份密码不同才需要重新启用指纹解锁。
 - 5 套主题、中英文界面、20 组桌面图标和名称预设。
+- 关于页标题右侧有一枚小圆猫头像。
 - 应用没有网络权限，数据留在本机应用私有目录，不设账号，不做云同步。
 
 ## 安装
@@ -78,7 +79,7 @@ cp keystore.properties.example keystore.properties
 
 ## English
 
-Password Book (密码本) is a fully offline Android password manager. The vault is encrypted with a master password (PBKDF2-HMAC-SHA256, 600,000 iterations; AES-256-GCM) and supports categories, search, sorting, fingerprint unlock, encrypted backup export/import and multiple themes. The UI is Chinese/English bilingual. The app requests no network permission.
+Password Book (密码本) is a fully offline Android password manager. The vault is encrypted with a master password (PBKDF2-HMAC-SHA256, 600,000 iterations; AES-256-GCM) and supports categories, search, sorting, fingerprint unlock, encrypted backup export/import and multiple themes. Importing a backup with the same password keeps the current encryption key and fingerprint unlock. The UI is Chinese/English bilingual, and a tiny cat avatar sits beside the About title. The app requests no network permission.
 
 - Package: `com.xingxi.passwordbook` · Android 9+
 - Download: [apk/密码本.apk](apk/密码本.apk)
