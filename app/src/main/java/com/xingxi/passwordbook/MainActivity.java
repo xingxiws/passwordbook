@@ -111,7 +111,7 @@ public class MainActivity extends Activity {
     private static final int SCREEN_HELP = 6;
     private static final String APP_AUTHOR = "xingxi by DSH Go";
     private static final String FEEDBACK_EMAIL = "xingxiws@gmail.com";
-    private static final String APP_BUILD_DATE = "2026-12-22";
+    private static final String APP_BUILD_DATE = "2026-12-23";
     private static final String VAULT_NAME = "vault.json";
     private static final String VAULT_TMP_NAME = "vault.tmp";
     private static final String VAULT_BAK_NAME = "vault.bak";
@@ -1894,6 +1894,7 @@ public class MainActivity extends Activity {
         private CharSequence title;
         private int titleIconRes;
         private CharSequence message;
+        private View headerView;
         private View contentView;
         private CharSequence[] items;
         private DialogInterface.OnClickListener itemsListener;
@@ -1934,6 +1935,11 @@ public class MainActivity extends Activity {
 
         ThemedDialogBuilder setView(View view) {
             contentView = view;
+            return this;
+        }
+
+        ThemedDialogBuilder setHeaderView(View view) {
+            headerView = view;
             return this;
         }
 
@@ -2071,13 +2077,21 @@ public class MainActivity extends Activity {
             }
 
             boolean hasItems = items != null && items.length > 0;
-            boolean hasBody = message != null || hasItems || contentView != null;
+            boolean hasBody = message != null || hasItems || contentView != null || headerView != null;
             if (hasBody) {
                 MaxHeightScrollView scroll = new MaxHeightScrollView();
                 scroll.setFillViewport(false);
                 scroll.setMaxHeightPx(maxDialogBodyHeight());
                 LinearLayout body = new LinearLayout(MainActivity.this);
                 body.setOrientation(LinearLayout.VERTICAL);
+
+                if (headerView != null) {
+                    LinearLayout.LayoutParams headerParams = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT);
+                    headerParams.topMargin = hasTitle ? dp(10) : 0;
+                    body.addView(headerView, headerParams);
+                }
 
                 if (message != null) {
                     TextView messageView = new TextView(MainActivity.this);
@@ -2089,7 +2103,8 @@ public class MainActivity extends Activity {
                     LinearLayout.LayoutParams messageParams = new LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.MATCH_PARENT,
                             LinearLayout.LayoutParams.WRAP_CONTENT);
-                    messageParams.topMargin = hasTitle ? dp(10) : 0;
+                    messageParams.topMargin = headerView != null
+                            ? dp(8) : (hasTitle ? dp(10) : 0);
                     body.addView(messageView, messageParams);
                 }
 
@@ -2778,8 +2793,8 @@ public class MainActivity extends Activity {
                         "Language / 语言 switches between Simplified Chinese and English; the button at the top of this page opens the same chooser. The app refreshes immediately and remembers the choice; launcher labels follow the phone's system language.\n")
                 + tr("“关于”页显示版本、作者、日期、当前主题、问题反馈和完整版本记录；逐版更新记录保存在那里。\n",
                         "The About page shows the version, author, date, current theme, feedback email, and the full version history; per-version changes are kept there.\n")
-                + tr("关于页标题右侧有一枚小圆猫头像。\n",
-                        "The About title has a tiny round cat avatar beside it.\n")
+                + tr("关于页版本号、作者两行的右侧居中有一枚放大的小圆猫头像。\n",
+                        "On the About page, a larger round cat avatar is vertically centered to the right of the version and author lines.\n")
                 + tr("主界面按返回键可以选择退出应用或最小化。",
                         "Press Back on the main screen to choose Exit app or Minimize."));
 
@@ -2800,7 +2815,11 @@ public class MainActivity extends Activity {
 
     private String baseVersionHistory(boolean includeLatest) {
         String history = includeLatest
-                ? tr("1.5.03：修复覆盖导入时备份密码与当前主密码相同也会清除指纹解锁的问题；备份密码相同则保留当前加密密钥和指纹解锁，只有备份密码不同时才需要重新启用指纹；本版先更新普通版，SE 版待同步\n",
+                ? tr("1.6.02：关于页的小圆猫头像改为放在版本号、作者两行的右侧并垂直居中，保持 1.6.01 的放大尺寸；本版先更新普通版，SE 版待同步\n",
+                        "1.6.02: The round cat avatar on the About page now sits to the right of the version and author lines, vertically centered, keeping the enlarged size from 1.6.01; this build updates the standard edition first, with the Special Edition to be synced later\n")
+                + tr("1.6.01：关于页的小圆猫头像从标题右侧移到作者名字下方居中并放大；本版先更新普通版，SE 版待同步\n",
+                        "1.6.01: The round cat avatar on the About page moved from the right of the title to a larger, centered position below the author name; this build updates the standard edition first, with the Special Edition to be synced later\n")
+                + tr("1.5.03：修复覆盖导入时备份密码与当前主密码相同也会清除指纹解锁的问题；备份密码相同则保留当前加密密钥和指纹解锁，只有备份密码不同时才需要重新启用指纹；本版先更新普通版，SE 版待同步\n",
                         "1.5.03: Fixed backup import clearing fingerprint unlock even when the backup password matches the current master password; a matching password now keeps the current encryption key and fingerprint unlock, and only a different backup password requires re-enabling fingerprint; this build updates the standard edition first, with the Special Edition to be synced later\n")
                 + tr("1.5.02：关于页标题右侧新增一枚小圆猫头像\n",
                         "1.5.02: Added a tiny round cat avatar beside the About title\n")
@@ -2888,7 +2907,7 @@ public class MainActivity extends Activity {
     }
 
     private void showAboutDialog() {
-        String versionName = "1.5.03";
+        String versionName = "1.6.02";
         try {
             PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
             if (info.versionName != null) {
@@ -2907,7 +2926,9 @@ public class MainActivity extends Activity {
                     + tr("这一版，只为你。\n");
         }
         String specialRecord = BuildEdition.SPECIAL
-                ? tr("1.5.03（专属主题可截屏版）：同步普通版 1.5.03 的指纹修复：备份密码与当前主密码相同时，导入后保留当前加密密钥和指纹解锁；本版保留专属黑猫头像与 SE 专属内容，与普通版同步\n",
+                ? tr("1.6.02（专属主题可截屏版）：同步普通版 1.6.02 的头像排版：64dp 专属黑猫头像放在版本号、作者两行右侧并垂直居中；与普通版同步\n",
+                        "1.6.02 (Exclusive Theme Screenshot Version): synced with Standard Edition 1.6.02's avatar layout: the 64dp exclusive black-cat avatar sits to the right of the version and author lines, vertically centered; synced with the standard edition\n")
+                + tr("1.5.03（专属主题可截屏版）：同步普通版 1.5.03 的指纹修复：备份密码与当前主密码相同时，导入后保留当前加密密钥和指纹解锁；本版保留专属黑猫头像与 SE 专属内容，与普通版同步\n",
                         "1.5.03 (Exclusive Theme Screenshot Version): synced with Standard Edition 1.5.03's fingerprint fix: when the backup password matches the current master password, import keeps the current encryption key and fingerprint unlock; this edition keeps its exclusive black-cat avatar and SE-exclusive content, synced with the standard edition\n")
                 + tr("1.5.02（专属主题可截屏版）：同步普通版 1.5.02，在关于页标题右侧加入小圆猫头像；本版使用专属黑猫头像\n",
                         "1.5.02 (Exclusive Theme Screenshot Version): synced with Standard Edition 1.5.02 and added a tiny round cat avatar beside the About title; this edition uses its own black-cat avatar\n")
@@ -2936,9 +2957,7 @@ public class MainActivity extends Activity {
                 + tr("1.02 特别版 5：专属版专属主题、名称和纪念日\n",
                         "1.02 Special Edition 5: Special-exclusive theme, name, and anniversary\n")
                 : "";
-        String message = versionLine + "\n"
-                + tr("作者：") + APP_AUTHOR + "\n"
-                + tr("日期：") + APP_BUILD_DATE + "\n"
+        String message = tr("日期：") + APP_BUILD_DATE + "\n"
                 + specialIntro + "\n"
                 + tr("当前主题：") + tr(THEME_NAMES[themeId - 1]) + "\n"
                 + tr("问题反馈：") + FEEDBACK_EMAIL + "\n\n"
@@ -2966,12 +2985,29 @@ public class MainActivity extends Activity {
             }, feedbackStart, feedbackStart + FEEDBACK_EMAIL.length(),
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
+        LinearLayout aboutHeader = new LinearLayout(this);
+        aboutHeader.setOrientation(LinearLayout.HORIZONTAL);
+        aboutHeader.setGravity(Gravity.CENTER_VERTICAL);
+        TextView aboutMeta = new TextView(this);
+        aboutMeta.setText(versionLine + "\n" + tr("作者：") + APP_AUTHOR);
+        aboutMeta.setTextSize(14);
+        aboutMeta.setTextColor(COLOR_TEXT);
+        aboutMeta.setLineSpacing(0, 1.32f);
+        aboutHeader.addView(aboutMeta, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        ImageView aboutCat = new ImageView(this);
+        aboutCat.setImageResource(BuildEdition.SPECIAL
+                ? R.drawable.cat_about_se : R.drawable.cat_about);
+        aboutCat.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        aboutCat.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams aboutCatParams = new LinearLayout.LayoutParams(dp(64), dp(64));
+        aboutCatParams.leftMargin = dp(12);
+        aboutHeader.addView(aboutCat, aboutCatParams);
         ThemedDialogBuilder aboutBuilder = dialogBuilder()
                 .setTitle(appDisplayName())
+                .setHeaderView(aboutHeader)
                 .setMessage(messageSpan)
                 .setPositiveButton(tr("知道了"), null);
-        aboutBuilder.setTitleIcon(BuildEdition.SPECIAL
-                ? R.drawable.cat_about_se : R.drawable.cat_about);
         ThemedDialog dialog = aboutBuilder.create();
         dialog.show();
         TextView messageView = dialog.findViewById(android.R.id.message);
